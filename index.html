@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>ФинГрам · Финансовая грамотность</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0F172A;
+            color: #F1F5F9;
+            min-height: 100vh;
+        }
+        .header {
+            background: #0B1320;
+            padding: 15px 20px;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .school-name { font-size: 1.5rem; font-weight: bold; color: #FBBF24; }
+        .school-slogan { color: #94A3B8; font-size: 0.8rem; }
+        .nav-list {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .nav-link {
+            padding: 8px 10px;
+            color: #94A3B8;
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .nav-link:hover { background: #1E293B; }
+        .nav-link.active { background: #FBBF24; color: #0F172A; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .btn {
+            padding: 10px 20px;
+            background: #FBBF24;
+            color: #0F172A;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 3px;
+            font-size: 0.9rem;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #64748B;
+        }
+        .btn-secondary {
+            background: transparent;
+            color: #F1F5F9;
+            border: 2px solid #334155;
+        }
+        .btn-small { padding: 5px 10px; font-size: 0.8rem; }
+        .card {
+            background: #1E293B;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #FBBF24;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #0F172A;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #10B981;
+            transition: width 0.3s;
+        }
+        .level-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #FBBF24;
+            color: #0F172A;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        .quiz-option {
+            padding: 15px;
+            background: #0F172A;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        .quiz-option.correct { background: #10B981; border-color: #10B981; }
+        .quiz-option.wrong { background: #EF4444; border-color: #EF4444; }
+        .quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+        .empire-item {
+            background: #0F172A;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        .empire-item.owned {
+            border-color: #FBBF24;
+            background: #1E293B;
+        }
+        .empire-icon { font-size: 2.5rem; }
+        .income-badge { color: #10B981; font-weight: bold; }
+        .learn-page-container {
+            display: flex;
+            gap: 20px;
+        }
+        .learn-sidebar {
+            width: 250px;
+            background: #1E293B;
+            border-radius: 16px;
+            padding: 15px;
+            height: fit-content;
+        }
+        .learn-content {
+            flex: 1;
+            background: #1E293B;
+            border-radius: 16px;
+            padding: 25px;
+            min-height: 400px;
+        }
+        .learn-nav-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            color: #94A3B8;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
+        .learn-nav-btn:hover, .learn-nav-btn.active {
+            background: #0F172A;
+            color: #FBBF24;
+        }
+        @media (max-width: 600px) {
+            .nav-list { justify-content: center; }
+            .learn-page-container { flex-direction: column; }
+            .learn-sidebar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="school-name">ОДИНДЕВЯТЬ</div>
+        <div class="school-slogan">Образование со смыслом</div>
+        <ul class="nav-list" id="navList">
+            <li><a class="nav-link active" data-page="home">Главная</a></li>
+            <li><a class="nav-link" data-page="learn">Обучение</a></li>
+            <li><a class="nav-link" data-page="books">Книги</a></li>
+            <li><a class="nav-link" data-page="exchange">Биржа</a></li>
+            <li><a class="nav-link" data-page="quiz">Викторина</a></li>
+            <li><a class="nav-link" data-page="empire">Империя</a></li>
+            <li><a class="nav-link" data-page="news">Новости</a></li>
+            <li><a class="nav-link" data-page="profile">Профиль</a></li>
+        </ul>
+    </header>
+
+    <div class="container">
+        <!-- ГЛАВНАЯ -->
+        <div id="home-page" class="page active">
+            <div class="card" style="text-align: center;">
+                <h1>Финансовая грамотность <span style="color: #FBBF24;">для школьников</span></h1>
+                <p style="color: #94A3B8; margin: 15px 0;">Управляй деньгами, играй и строй империю!</p>
+                <button class="btn" data-go="learn">📚 Начать обучение</button>
+                <button class="btn btn-secondary" data-go="quiz">🎮 Викторина</button>
+            </div>
+            <div class="grid">
+                <div class="card"><h3>📚 Обучение</h3><p>25+ уроков</p></div>
+                <div class="card"><h3>📊 Биржа</h3><p>6 активов</p></div>
+                <div class="card"><h3>🎮 Викторина</h3><p>9 предметов</p></div>
+                <div class="card"><h3>🏢 Империя</h3><p>30+ объектов</p></div>
+            </div>
+            <div class="card">
+                <div style="display: flex; justify-content: space-around; flex-wrap: wrap;">
+                    <div><span class="stat-value" id="mainBalance">10000</span><br>🪙 Монет</div>
+                    <div><span class="stat-value" id="mainCapital">15000</span><br>💼 Капитал</div>
+                    <div><span class="level-badge" id="mainLevel">Уровень 1</span><br>🏆 <span id="levelProgress">0/5000 XP</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ОБУЧЕНИЕ -->
+        <div id="learn-page" class="page">
+            <h2 style="color: #FBBF24; margin-bottom: 20px;">📚 Обучение</h2>
+            <div class="learn-page-container">
+                <div class="learn-sidebar" id="learnSidebar"></div>
+                <div class="learn-content" id="learnContentDisplay">
+                    <h3 id="learnTitle">Выбери тему</h3>
+                    <div id="learnText" style="line-height: 1.8;"></div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+                        <button class="btn btn-secondary" id="prevLearn" disabled>← Назад</button>
+                        <button class="btn" id="nextLearn">Вперёд →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- КНИГИ -->
+        <div id="books-page" class="page">
+            <h2 style="color: #FBBF24; margin-bottom: 20px;">📖 Рекомендованные книги</h2>
+            <div class="grid" id="booksGrid"></div>
+        </div>
+
+        <!-- БИРЖА -->
+        <div id="exchange-page" class="page">
+            <h2 style="color: #FBBF24; margin-bottom: 20px;">📊 Биржа</h2>
+            <div class="card">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>🪙 Баланс: <strong id="exchangeBalance">10000</strong></span>
+                    <span>📅 День: <span id="dayCounter">1</span></span>
+                </div>
+                <div class="card" style="background: #0F172A; margin: 15px 0;">
+                    <strong>📰 Сводка:</strong> <span id="newsText">Рынок открыт</span>
+                </div>
+                <select id="assetSelector" style="padding: 8px; background: #0F172A; color: white; border: 1px solid #334155; border-radius: 8px; margin-bottom: 10px;">
+                    <option value="gold">🥇 Золото</option><option value="silver">🥈 Серебро</option>
+                    <option value="oil">🛢️ Нефть</option><option value="gas">🔥 Газ</option>
+                    <option value="wheat">🌾 Пшеница</option><option value="tech">📱 IT-акции</option>
+                </select>
+                <canvas id="priceChart" width="400" height="150" style="background: #0F172A; border-radius: 8px; display: block;"></canvas>
+                <div class="grid" id="assetsGrid"></div>
+                <button class="btn" id="nextDayBtn">📅 Следующий день</button>
+                <div style="margin-top: 20px;">
+                    <p>💼 Портфель: <span id="portfolioValue">0</span> 🪙</p>
+                    <p>📈 Общий капитал: <span id="totalCapital">10000</span> 🪙</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВИКТОРИНА (ИСПРАВЛЕННАЯ) -->
+        <div id="quiz-page" class="page">
+            <h2 style="color: #FBBF24; margin-bottom: 20px;">🎮 Викторина</h2>
+            <div class="card" id="quizSettingsPanel">
+                <p>📌 Класс: <select id="quizGrade">
+                    <option value="5">5</option><option value="6">6</option><option value="7">7</option>
+                    <option value="8" selected>8</option><option value="9">9</option>
+                </select></p>
+                <p>📚 Предмет: <select id="quizSubject">
+                    <option value="math">Математика</option><option value="russian">Русский</option>
+                    <option value="english">Английский</option><option value="physics">Физика</option>
+                    <option value="literature">Литература</option><option value="history">История</option>
+                    <option value="geography">География</option>
+                    <option value="informatics">Информатика</option>
+                    <option value="biology">Биология</option>
+                </select></p>
+                <p>🎯 Сложность: <select id="quizDiff">
+                    <option value="easy">🟢 Лёгкая (+100)</option>
+                    <option value="medium" selected>🟡 Средняя (+250)</option>
+                    <option value="hard">🔴 Сложная (+500)</option>
+                </select></p>
+                <p>📊 Сегодня отвечено: <span id="questionsToday">0</span>/15</p>
+                <p>🪙 Баланс: <span id="quizBalance">10000</span></p>
+                <button class="btn" id="startQuizBtn" disabled>▶️ Начать</button>
+            </div>
+            <div class="card" id="quizGamePanel" style="display: none;">
+                <p>Вопрос <span id="qNum">1</span>/<span id="qTotal">5</span> | 🪙 <span id="quizScore">0</span></p>
+                <h3 id="qText">Загрузка...</h3>
+                <div id="qOptions"></div>
+                <div id="quizFeedback" style="display: none; margin-top: 20px;">
+                    <p id="feedbackMsg"></p>
+                    <button class="btn" id="nextQBtn">Далее →</button>
+                </div>
+            </div>
+            <div class="card" id="quizResultsPanel" style="display: none; text-align: center;">
+                <h3>🏆 Викторина завершена!</h3>
+                <p>Правильно: <span id="resultCorrect">0</span>/<span id="resultTotal">0</span></p>
+                <p>Заработано: <span id="resultCoins">0</span> 🪙</p>
+                <button class="btn" id="backToQuizSettings">◀️ К настройкам</button>
+            </div>
+        </div>
+
+        <!-- ИМПЕРИЯ -->
+        <div id="empire-page" class="page">
+            <h2 style="color: #FBBF24; margin-bottom: 20px;">🏢 Империя</h2>
+            <div class="card">
+                <p>💰 Баланс: <span id="empireBalance">10000</span> 🪙</p>
+                <p>📈 Пассивный доход: <span class="income-badge" id="passiveIncome">0</span> 🪙 / день</p>
+                <button class="btn" id="collectIncomeBtn">💵 Собрать доход</button>
+            </div>
+            <h3>🏠 Недвижимость</h3>
+            <div class="grid" id="realEstateGrid"></div>
+            <h3>🚗 Машины</h3>
+            <div class="grid" id="carsGrid"></div>
+            <h3>🏪 Бизнес</h3>
+            <div class="grid" id="businessGrid"></div>
+        </div>
+
+        <!-- НОВОСТИ -->
+        <div id="news-page" class="page">
+            <h2 style="color: #FBBF24; margin-bottom: 20px;">📰 Экономические новости</h2>
+            <div class="card">
+                <p style="color: #94A3B8;">Новости влияют на цены активов в бирже.</p>
+                <div id="newsArchive"></div>
+            </div>
+        </div>
+
+        <!-- ПРОФИЛЬ -->
+        <div id="profile-page" class="page">
+            <h2 style="color: #FBBF24; margin-bottom: 20px;">👤 Профиль</h2>
+            <div class="card">
+                <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                    <div style="font-size: 4rem;">👤</div>
+                    <div>
+                        <h3>Игрок</h3>
+                        <p><span class="level-badge" id="profileLevel">Уровень 1</span></p>
+                        <div style="width: 200px; margin-top: 10px;">
+                            <div class="progress-bar"><div class="progress-fill" id="xpBar" style="width: 0%"></div></div>
+                            <p><span id="currentXP">0</span>/<span id="nextLevelXP">5000</span> XP</p>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                    <div><span class="stat-value" id="profileBalance">10000</span><br>🪙 Монет</div>
+                    <div><span class="stat-value" id="profileCapital">15000</span><br>💼 Капитал</div>
+                    <div><span class="stat-value" id="profileGames">0</span><br>🎮 Викторин</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ГЛОБАЛЬНЫЕ ДАННЫЕ ====================
+        let userBalance = 10000, userCapital = 15000, gamesPlayed = 0, questionsToday = 0, dayCounter = 1;
+        let userLevel = 1, userXP = 0;
+        const XP_PER_LEVEL = 5000;
+        
+        // Биржа
+        let assets = {
+            gold: { name: '🥇 Золото', price: 5000, history: [5000] },
+            silver: { name: '🥈 Серебро', price: 2000, history: [2000] },
+            oil: { name: '🛢️ Нефть', price: 3000, history: [3000] },
+            gas: { name: '🔥 Газ', price: 1500, history: [1500] },
+            wheat: { name: '🌾 Пшеница', price: 800, history: [800] },
+            tech: { name: '📱 IT-акции', price: 4000, history: [4000] }
+        };
+        let portfolio = { gold: 0, silver: 0, oil: 0, gas: 0, wheat: 0, tech: 0 };
+        const newsList = [
+            { text: 'Засуха в США', wheat: 15, gold: 0, silver: 0, oil: 0, gas: 0, tech: -5 },
+            { text: 'Регуляторы против IT', tech: -15, gold: 5, silver: 2, oil: -2, gas: -2, wheat: 0 },
+            { text: 'Конфликт на Ближнем Востоке', oil: 15, gas: 10, gold: 8, silver: 5, wheat: -5, tech: -5 },
+            { text: 'Тёплая зима в Европе', gas: -20, oil: -5, gold: 0, silver: 0, wheat: 0, tech: 0 },
+            { text: 'Кризис в экономике', gold: 15, tech: -20, oil: -15, gas: -10, silver: -5, wheat: -10 },
+            { text: 'Снижение ставки ЦБ', gold: 5, silver: 5, oil: 7, gas: 7, wheat: 5, tech: 10 }
+        ];
+        let newsHistory = [];
+        
+        // Империя
+        let empire = { realEstate: [], cars: [], businesses: [] };
+        let lastCollectTime = 0;
+        const COLLECT_COOLDOWN = 420000;
+        
+        const realEstateItems = [
+            { icon: '🏢', name: 'Студия', price: 5000, income: 200 },
+            { icon: '🏢', name: '1-к квартира', price: 8000, income: 350 },
+            { icon: '🏢', name: '2-к квартира', price: 12000, income: 500 },
+            { icon: '🏢', name: '3-к квартира', price: 18000, income: 800 },
+            { icon: '🏠', name: 'Дом', price: 30000, income: 1500 },
+            { icon: '🏡', name: 'Таунхаус', price: 25000, income: 1200 },
+            { icon: '🏰', name: 'Особняк', price: 100000, income: 5000 },
+            { icon: '🏬', name: 'Офис', price: 50000, income: 2500 },
+            { icon: '🏭', name: 'Склад', price: 20000, income: 1000 },
+            { icon: '🌆', name: 'Пентхаус', price: 80000, income: 4000 }
+        ];
+        const carItems = [
+            { icon: '🚗', name: 'Lada Granta', price: 3000, income: 100 },
+            { icon: '🚗', name: 'Kia Rio', price: 5000, income: 200 },
+            { icon: '🚙', name: 'Hyundai Creta', price: 8000, income: 350 },
+            { icon: '🚙', name: 'Toyota Camry', price: 12000, income: 500 },
+            { icon: '🚘', name: 'BMW 3', price: 20000, income: 900 },
+            { icon: '🚘', name: 'Mercedes E', price: 30000, income: 1400 },
+            { icon: '🏎️', name: 'Porsche 911', price: 60000, income: 3000 },
+            { icon: '🏎️', name: 'Lamborghini', price: 150000, income: 8000 },
+            { icon: '🚐', name: 'Микроавтобус', price: 15000, income: 600 },
+            { icon: '🚚', name: 'Грузовик', price: 25000, income: 1200 }
+        ];
+        const businessItems = [
+            { icon: '☕', name: 'Кофейня', price: 4000, income: 150 },
+            { icon: '🍕', name: 'Пиццерия', price: 8000, income: 350 },
+            { icon: '🍔', name: 'Бургерная', price: 7000, income: 300 },
+            { icon: '🍣', name: 'Суши-бар', price: 10000, income: 450 },
+            { icon: '🍜', name: 'Ресторан', price: 20000, income: 1000 },
+            { icon: '🏪', name: 'Магазин', price: 6000, income: 250 },
+            { icon: '🛒', name: 'Супермаркет', price: 25000, income: 1200 },
+            { icon: '💻', name: 'IT-стартап', price: 15000, income: 800 },
+            { icon: '📱', name: 'Разработка игр', price: 30000, income: 1500 },
+            { icon: '🏭', name: 'Завод', price: 100000, income: 5000 },
+            { icon: '⛽', name: 'АЗС', price: 40000, income: 2000 },
+            { icon: '🏨', name: 'Отель', price: 80000, income: 4000 },
+            { icon: '💇', name: 'Салон красоты', price: 5000, income: 200 },
+            { icon: '🏋️', name: 'Фитнес-клуб', price: 15000, income: 700 },
+            { icon: '📦', name: 'Склад', price: 20000, income: 900 }
+        ];
+        
+        // Книги
+        const books = [
+            'Самый богатый человек в Вавилоне', 'Богатый папа, бедный папа', 'Психология денег',
+            'Думай и богатей', 'Путь к финансовой свободе', 'Разумный инвестор',
+            'Маленькая книга победителя рынка', 'Инвестиции для чайников', 'Финансовая грамотность для детей',
+            'Деньги. Мастер игры', 'Правила инвестирования Уоррена Баффетта', 'Экономика всего',
+            'Как устроена экономика', 'Капитал', 'Фрикономика'
+        ];
+        
+        // Обучение
+        const learnPages = [
+            { title: '💰 Бюджет', text: 'Бюджет — это план доходов и расходов. Записывай все траты. Правило 50/30/20: 50% на необходимое, 30% на желания, 20% на сбережения.' },
+            { title: '💰 Учёт расходов', text: 'Веди учёт в приложении или блокноте. Категории: еда, транспорт, развлечения, накопления.' },
+            { title: '💰 Подушка безопасности', text: 'Это 3-6 месяцев расходов. Храни на вкладе или накопительном счёте.' },
+            { title: '💰 Финансовые цели', text: 'Короткие (1-3 мес), средние (3-12 мес), длинные (год+).' },
+            { title: '💰 Инфляция', text: 'Деньги обесцениваются. Инвестиции помогают обогнать инфляцию.' },
+            { title: '🏦 Вклады', text: 'Ты даёшь банку деньги под процент. С 14 лет можно открыть счёт с согласия родителей.' },
+            { title: '🏦 Кредиты', text: 'Это деньги банка, которые нужно вернуть с процентами. Не бери кредит на развлечения.' },
+            { title: '🏦 Кредитные карты', text: 'Удобно, но проценты высокие. Всегда погашай задолженность вовремя.' },
+            { title: '📈 Акции', text: 'Доля в компании. Можно заработать на росте цены и дивидендах. Есть риск потерять.' },
+            { title: '📈 Облигации', text: 'Долг компании или государства. Меньше риск, меньше доходность.' },
+            { title: '📈 ETF', text: 'Корзина из многих акций. Диверсификация в одном инструменте.' },
+            { title: '📈 Драгметаллы', text: 'Золото, серебро — защитные активы. Растут в кризис.' },
+            { title: '📊 Графики', text: 'Японские свечи, линии тренда, объёмы. Технический анализ.' },
+            { title: '📊 Диверсификация', text: 'Не клади все яйца в одну корзину. Распределяй по разным активам.' },
+            { title: '📊 Риски', text: 'Рыночный, кредитный, валютный. Чем выше доходность, тем выше риск.' },
+            { title: '🛡️ Мошенники', text: 'Не сообщай данные карты. Не переходи по подозрительным ссылкам.' },
+            { title: '🛡️ Налоги', text: 'НДФЛ 13% с доходов. Налоговый вычет возвращает часть уплаченного.' },
+            { title: '🛡️ Пенсия', text: 'Начинай копить как можно раньше. Сложный процент сделает своё дело.' },
+            { title: '🚀 Сложный процент', text: 'Проценты на проценты. 10000 под 10% через 10 лет = 25937.' },
+            { title: '🚀 Финансовая независимость', text: 'Когда пассивный доход покрывает расходы. Стремись к этому.' }
+        ];
+        let currentLearnPage = 0;
+        
+        // Вопросы (РАЗНЫЕ ДЛЯ КЛАССОВ И ПРЕДМЕТОВ)
+        const questionsDB = {
+            math: {
+                5: [
+                    { q: '12 + 15?', opts: ['25', '27', '28', '30'], correct: 1 },
+                    { q: '8 × 7?', opts: ['54', '56', '58', '60'], correct: 1 },
+                    { q: 'Сколько минут в 2 часах?', opts: ['60', '100', '120', '180'], correct: 2 }
+                ],
+                9: [
+                    { q: '2x² - 8 = 0', opts: ['±2', '±4', '±8', '0'], correct: 0 },
+                    { q: 'sin 30°?', opts: ['0', '0.5', '1', '√3/2'], correct: 1 },
+                    { q: 'Производная от x³?', opts: ['x²', '2x²', '3x²', '3x'], correct: 2 }
+                ]
+            },
+            russian: {
+                5: [
+                    { q: 'Какое слово с большой буквы?', opts: ['москва', 'Россия', 'школа', 'ученик'], correct: 1 },
+                    { q: 'Найди глагол:', opts: ['Красивый', 'Бежать', 'Дом', 'Солнце'], correct: 1 }
+                ],
+                9: [
+                    { q: 'Где нужна запятая?', opts: ['Я пошел домой', 'Когда придешь позвони', 'Солнце светит', 'Дождь идет'], correct: 1 },
+                    { q: 'Причастие:', opts: ['Читая', 'Читающий', 'Читать', 'Чтение'], correct: 1 }
+                ]
+            },
+            english: {
+                5: [
+                    { q: '"cat"?', opts: ['Собака', 'Кошка', 'Мышь', 'Птица'], correct: 1 },
+                    { q: 'I ___ a student.', opts: ['is', 'am', 'are', 'be'], correct: 1 }
+                ],
+                9: [
+                    { q: 'If I ___ rich...', opts: ['am', 'was', 'were', 'be'], correct: 2 },
+                    { q: 'Passive: "They built the house"', opts: ['The house is built', 'The house was built', 'The house built', 'The house has built'], correct: 1 }
+                ]
+            },
+            physics: {
+                7: [
+                    { q: 'Формула скорости:', opts: ['v=s/t', 'v=t/s', 'v=s·t', 'v=a·t'], correct: 0 },
+                    { q: 'Единица силы:', opts: ['Джоуль', 'Ньютон', 'Ватт', 'Паскаль'], correct: 1 }
+                ],
+                9: [
+                    { q: 'Закон Ома:', opts: ['I=U/R', 'I=R/U', 'U=I·R²', 'P=I·U'], correct: 0 },
+                    { q: 'Отрицательный заряд:', opts: ['Протон', 'Нейтрон', 'Электрон', 'Фотон'], correct: 2 }
+                ]
+            },
+            literature: {
+                5: [
+                    { q: '"Сказка о рыбаке и рыбке"?', opts: ['Пушкин', 'Лермонтов', 'Толстой', 'Чуковский'], correct: 0 },
+                    { q: 'Кто съел Колобка?', opts: ['Заяц', 'Волк', 'Медведь', 'Лиса'], correct: 3 }
+                ],
+                9: [
+                    { q: '"Война и мир"?', opts: ['Достоевский', 'Толстой', 'Пушкин', 'Гоголь'], correct: 1 },
+                    { q: 'Жанр "Горе от ума"?', opts: ['Трагедия', 'Комедия', 'Драма', 'Роман'], correct: 1 }
+                ]
+            },
+            history: {
+                5: [
+                    { q: 'Первый император России?', opts: ['Пётр I', 'Иван Грозный', 'Александр I', 'Николай II'], correct: 0 },
+                    { q: 'ВОВ?', opts: ['1939-1945', '1941-1945', '1914-1918', '1812'], correct: 1 }
+                ],
+                9: [
+                    { q: 'Отмена крепостного права?', opts: ['1861', '1905', '1917', '1825'], correct: 0 },
+                    { q: 'Первый президент СССР?', opts: ['Ленин', 'Сталин', 'Горбачёв', 'Ельцин'], correct: 2 }
+                ]
+            },
+            geography: {
+                5: [
+                    { q: 'Столица России?', opts: ['СПб', 'Москва', 'Казань', 'Сочи'], correct: 1 },
+                    { q: 'Самая длинная река?', opts: ['Нил', 'Амазонка', 'Волга', 'Миссисипи'], correct: 0 }
+                ],
+                9: [
+                    { q: 'Самая большая страна?', opts: ['Канада', 'Китай', 'США', 'Россия'], correct: 3 },
+                    { q: 'Столица Австралии?', opts: ['Сидней', 'Мельбурн', 'Канберра', 'Перт'], correct: 2 }
+                ]
+            },
+            informatics: {
+                5: [
+                    { q: 'Устройство вывода?', opts: ['Клавиатура', 'Мышь', 'Монитор', 'Принтер'], correct: 2 },
+                    { q: 'Что такое файл?', opts: ['Папка', 'Документ', 'Программа', 'Всё перечисленное'], correct: 3 }
+                ],
+                9: [
+                    { q: 'Что такое алгоритм?', opts: ['Программа', 'Последовательность действий', 'Код', 'Переменная'], correct: 1 },
+                    { q: 'Система счисления в ПК?', opts: ['10-я', '2-я', '8-я', '16-я'], correct: 1 }
+                ]
+            },
+            biology: {
+                5: [
+                    { q: 'Сколько ног у паука?', opts: ['6', '8', '10', '12'], correct: 1 },
+                    { q: 'Что качает кровь?', opts: ['Лёгкие', 'Мозг', 'Сердце', 'Печень'], correct: 2 }
+                ],
+                9: [
+                    { q: 'Митохондрия это?', opts: ['Органоид', 'Вирус', 'Бактерия', 'Белок'], correct: 0 },
+                    { q: 'Хромосом у человека?', opts: ['23', '46', '48', '44'], correct: 1 }
+                ]
+            }
+        };
+
+        // Добавляем вопросы для 6,7,8 классов
+        [6, 7, 8].forEach(g => {
+            Object.keys(questionsDB).forEach(s => {
+                if (!questionsDB[s][g]) {
+                    questionsDB[s][g] = questionsDB[s][5] || questionsDB[s][9] || [];
+                }
+            });
+        });
+
+        // ==================== НАВИГАЦИЯ ====================
+        const links = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        function switchPage(pageId) {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId + '-page').classList.add('active');
+            links.forEach(l => { l.classList.remove('active'); if (l.dataset.page === pageId) l.classList.add('active'); });
+            updateAllStats();
+            if (pageId === 'news') renderNewsArchive();
+            if (pageId === 'empire') renderEmpire();
+            if (pageId === 'learn') renderLearnSidebar();
+        }
+        links.forEach(l => l.addEventListener('click', () => switchPage(l.dataset.page)));
+        document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.go)));
+
+        function addXP(amount) {
+            userXP += amount;
+            while (userXP >= XP_PER_LEVEL) { userXP -= XP_PER_LEVEL; userLevel++; }
+            userCapital = userBalance + getPortfolioValue() + getEmpireValue();
+            updateAllStats();
+        }
+        
+        function getEmpireValue() {
+            let val = 0;
+            empire.realEstate.forEach(i => val += i.price);
+            empire.cars.forEach(i => val += i.price);
+            empire.businesses.forEach(i => val += i.price);
+            return val;
+        }
+
+        function updateAllStats() {
+            document.getElementById('mainBalance').textContent = userBalance;
+            document.getElementById('mainCapital').textContent = userCapital;
+            document.getElementById('exchangeBalance').textContent = userBalance;
+            document.getElementById('empireBalance').textContent = userBalance;
+            document.getElementById('quizBalance').textContent = userBalance;
+            document.getElementById('profileBalance').textContent = userBalance;
+            document.getElementById('profileCapital').textContent = userCapital;
+            document.getElementById('profileGames').textContent = gamesPlayed;
+            document.getElementById('totalCapital').textContent = userBalance + getPortfolioValue();
+            document.getElementById('questionsToday').textContent = questionsToday;
+            document.getElementById('startQuizBtn').disabled = questionsToday >= 15;
+            
+            document.getElementById('mainLevel').textContent = `Уровень ${userLevel}`;
+            document.getElementById('profileLevel').textContent = `Уровень ${userLevel}`;
+            document.getElementById('xpBar').style.width = (userXP / XP_PER_LEVEL * 100) + '%';
+            document.getElementById('currentXP').textContent = userXP;
+            document.getElementById('nextLevelXP').textContent = XP_PER_LEVEL;
+            document.getElementById('levelProgress').textContent = `${userXP}/${XP_PER_LEVEL} XP`;
+            
+            updatePassiveIncome();
+        }
+
+        // ==================== ОБУЧЕНИЕ ====================
+        function renderLearnSidebar() {
+            const sidebar = document.getElementById('learnSidebar');
+            sidebar.innerHTML = learnPages.map((p, i) => 
+                `<button class="learn-nav-btn ${i === currentLearnPage ? 'active' : ''}" data-index="${i}">${p.title}</button>`
+            ).join('');
+            sidebar.querySelectorAll('.learn-nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentLearnPage = parseInt(btn.dataset.index);
+                    showLearnPage();
+                    renderLearnSidebar();
+                });
+            });
+            showLearnPage();
+        }
+        function showLearnPage() {
+            const page = learnPages[currentLearnPage];
+            document.getElementById('learnTitle').textContent = page.title;
+            document.getElementById('learnText').innerHTML = `<p>${page.text}</p>`;
+            document.getElementById('prevLearn').disabled = currentLearnPage === 0;
+            document.getElementById('nextLearn').disabled = currentLearnPage === learnPages.length - 1;
+        }
+        document.getElementById('prevLearn').addEventListener('click', () => {
+            if (currentLearnPage > 0) { currentLearnPage--; showLearnPage(); renderLearnSidebar(); }
+        });
+        document.getElementById('nextLearn').addEventListener('click', () => {
+            if (currentLearnPage < learnPages.length - 1) { currentLearnPage++; showLearnPage(); renderLearnSidebar(); }
+        });
+
+        // ==================== КНИГИ ====================
+        const booksGrid = document.getElementById('booksGrid');
+        books.forEach(b => {
+            const card = document.createElement('div'); card.className = 'card';
+            card.innerHTML = `<h3>${b}</h3><button class="btn-small read-btn">✅ Прочитал</button>`;
+            card.querySelector('.read-btn').addEventListener('click', function() { 
+                this.textContent = '✓ Прочитано'; this.disabled = true; 
+                addXP(250);
+            });
+            booksGrid.appendChild(card);
+        });
+
+        // ==================== БИРЖА ====================
+        function getPortfolioValue() {
+            return Object.entries(portfolio).reduce((sum, [k, v]) => sum + v * Math.round(assets[k].price), 0);
+        }
+        function renderAssets() {
+            const grid = document.getElementById('assetsGrid');
+            grid.innerHTML = '';
+            Object.entries(assets).forEach(([key, val]) => {
+                const change = val.history.length > 1 ? ((val.price - val.history[val.history.length-2]) / val.history[val.history.length-2] * 100).toFixed(1) : 0;
+                const card = document.createElement('div'); card.className = 'card'; card.style.textAlign = 'center';
+                card.innerHTML = `<h4>${val.name}</h4><p style="font-size: 1.3rem;">${Math.round(val.price)} 🪙</p>
+                    <p style="color: ${change >= 0 ? '#10B981' : '#EF4444'};">${change > 0 ? '+' : ''}${change}%</p>
+                    <p>У тебя: ${portfolio[key]}</p>
+                    <button class="btn-small buy-asset" data-asset="${key}">Купить</button>
+                    <button class="btn-small btn-secondary sell-asset" data-asset="${key}">Продать</button>`;
+                grid.appendChild(card);
+            });
+            document.querySelectorAll('.buy-asset').forEach(b => b.addEventListener('click', () => {
+                const key = b.dataset.asset;
+                const price = Math.round(assets[key].price);
+                if (userBalance >= price) {
+                    userBalance -= price; portfolio[key]++; userCapital = userBalance + getPortfolioValue() + getEmpireValue();
+                    updateAllStats(); renderAssets(); drawChart();
+                } else alert('Недостаточно монет!');
+            }));
+            document.querySelectorAll('.sell-asset').forEach(b => b.addEventListener('click', () => {
+                const key = b.dataset.asset;
+                if (portfolio[key] > 0) {
+                    portfolio[key]--; userBalance += Math.round(assets[key].price);
+                    userCapital = userBalance + getPortfolioValue() + getEmpireValue();
+                    updateAllStats(); renderAssets(); drawChart();
+                } else alert('Нет актива!');
+            }));
+            document.getElementById('portfolioValue').textContent = getPortfolioValue();
+        }
+        function drawChart() {
+            const canvas = document.getElementById('priceChart');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const selected = document.getElementById('assetSelector').value;
+            const history = assets[selected].history;
+            if (history.length < 2) return;
+            const max = Math.max(...history), min = Math.min(...history), range = max - min || 1;
+            ctx.beginPath();
+            ctx.strokeStyle = '#FBBF24';
+            ctx.lineWidth = 2;
+            history.forEach((p, i) => {
+                const x = (i / (history.length - 1)) * canvas.width;
+                const y = canvas.height - ((p - min) / range) * (canvas.height - 20) - 10;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+        document.getElementById('assetSelector').addEventListener('change', drawChart);
+        document.getElementById('nextDayBtn').addEventListener('click', () => {
+            dayCounter++; document.getElementById('dayCounter').textContent = dayCounter;
+            const news = newsList[Math.floor(Math.random() * newsList.length)];
+            document.getElementById('newsText').textContent = news.text;
+            newsHistory.push({ day: dayCounter, text: news.text });
+            Object.keys(assets).forEach(k => {
+                const change = (news[k] || 0) + (Math.random() * 10 - 5);
+                assets[k].price = Math.max(100, assets[k].price * (1 + change / 100));
+                assets[k].history.push(assets[k].price);
+                if (assets[k].history.length > 30) assets[k].history.shift();
+            });
+            renderAssets(); drawChart();
+            userCapital = userBalance + getPortfolioValue() + getEmpireValue(); updateAllStats();
+        });
+        renderAssets(); drawChart();
+
+        // ==================== НОВОСТИ ====================
+        function renderNewsArchive() {
+            const div = document.getElementById('newsArchive');
+            if (newsHistory.length === 0) { div.innerHTML = '<p>Новостей пока нет.</p>'; return; }
+            div.innerHTML = newsHistory.map(n => `<div class="card"><strong>День ${n.day}:</strong> ${n.text}</div>`).reverse().join('');
+        }
+
+        // ==================== ВИКТОРИНА ====================
+        let currentQuiz = { questions: [], index: 0, score: 0, correct: 0 };
+        document.getElementById('startQuizBtn').addEventListener('click', () => {
+            if (questionsToday >= 15) { alert('Лимит 15 вопросов!'); return; }
+            const subject = document.getElementById('quizSubject').value;
+            const grade = document.getElementById('quizGrade').value;
+            const count = Math.min(5, 15 - questionsToday);
+            const qs = questionsDB[subject]?.[grade] || questionsDB.math[5];
+            const shuffled = [...qs].sort(() => Math.random() - 0.5);
+            currentQuiz.questions = shuffled.slice(0, count);
+            currentQuiz.index = 0; currentQuiz.score = 0; currentQuiz.correct = 0;
+            document.getElementById('quizSettingsPanel').style.display = 'none';
+            document.getElementById('quizGamePanel').style.display = 'block';
+            document.getElementById('qTotal').textContent = currentQuiz.questions.length;
+            showQuestion();
+        });
+        function showQuestion() {
+            const q = currentQuiz.questions[currentQuiz.index];
+            document.getElementById('qNum').textContent = currentQuiz.index + 1;
+            document.getElementById('qText').textContent = q.q;
+            const opts = document.getElementById('qOptions'); opts.innerHTML = '';
+            q.opts.forEach((o, i) => {
+                const d = document.createElement('div'); d.className = 'quiz-option';
+                d.textContent = o; d.addEventListener('click', () => handleAnswer(i));
+                opts.appendChild(d);
+            });
+            document.getElementById('quizFeedback').style.display = 'none';
+        }
+        function handleAnswer(sel) {
+            const q = currentQuiz.questions[currentQuiz.index];
+            const opts = document.querySelectorAll('.quiz-option');
+            opts.forEach((o, i) => {
+                o.classList.add('disabled');
+                if (i === q.correct) o.classList.add('correct');
+                else if (i === sel) o.classList.add('wrong');
+            });
+            const isCorrect = sel === q.correct;
+            const diff = document.getElementById('quizDiff').value;
+            let reward = diff === 'easy' ? 100 : (diff === 'medium' ? 250 : 500);
+            let penalty = diff === 'easy' ? 20 : (diff === 'medium' ? 50 : 100);
+            if (isCorrect) { currentQuiz.score += reward; currentQuiz.correct++; userBalance += reward; addXP(reward); }
+            else { currentQuiz.score -= penalty; userBalance = Math.max(0, userBalance - penalty); }
+            questionsToday++;
+            document.getElementById('quizScore').textContent = currentQuiz.score;
+            document.getElementById('feedbackMsg').textContent = isCorrect ? `✅ +${reward} 🪙` : `❌ -${penalty} 🪙`;
+            document.getElementById('quizFeedback').style.display = 'block';
+            updateAllStats();
+        }
+        document.getElementById('nextQBtn').addEventListener('click', () => {
+            currentQuiz.index++;
+            if (currentQuiz.index < currentQuiz.questions.length) showQuestion();
+            else {
+                gamesPlayed++;
+                document.getElementById('quizGamePanel').style.display = 'none';
+                document.getElementById('quizResultsPanel').style.display = 'block';
+                document.getElementById('resultCorrect').textContent = currentQuiz.correct;
+                document.getElementById('resultTotal').textContent = currentQuiz.questions.length;
+                document.getElementById('resultCoins').textContent = currentQuiz.score;
+                updateAllStats();
+            }
+        });
+        document.getElementById('backToQuizSettings').addEventListener('click', () => {
+            document.getElementById('quizResultsPanel').style.display = 'none';
+            document.getElementById('quizSettingsPanel').style.display = 'block';
+        });
+
+        // ==================== ИМПЕРИЯ ====================
+        function getPassiveIncome() {
+            let income = 0;
+            empire.realEstate.forEach(i => income += i.income);
+            empire.cars.forEach(i => income += i.income);
+            empire.businesses.forEach(i => income += i.income);
+            return income;
+        }
+        function updatePassiveIncome() {
+            document.getElementById('passiveIncome').textContent = getPassiveIncome();
+            updateCollectButton();
+        }
+        function updateCollectButton() {
+            const btn = document.getElementById('collectIncomeBtn');
+            if (!btn) return;
+            const now = Date.now();
+            const timeLeft = lastCollectTime + COLLECT_COOLDOWN - now;
+            if (timeLeft <= 0) {
+                btn.disabled = false;
+                btn.textContent = '💵 Собрать доход';
+            } else {
+                btn.disabled = true;
+                const minutes = Math.floor(timeLeft / 60000);
+                const seconds = Math.floor((timeLeft % 60000) / 1000);
+                btn.textContent = `⏳ ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                setTimeout(updateCollectButton, 1000);
+            }
+        }
+        function renderEmpire() {
+            const realGrid = document.getElementById('realEstateGrid');
+            realGrid.innerHTML = realEstateItems.map(item => {
+                const owned = empire.realEstate.filter(i => i.name === item.name).length;
+                return `<div class="empire-item ${owned ? 'owned' : ''}">
+                    <div class="empire-icon">${item.icon}</div><h4>${item.name}</h4><p>💰 ${item.price} 🪙</p>
+                    <p class="income-badge">📈 +${item.income}/день</p><p>Владею: ${owned}</p>
+                    <button class="btn-small buy-empire" data-type="realEstate" data-item='${JSON.stringify(item)}'>Купить</button>
+                </div>`;
+            }).join('');
+            const carsGrid = document.getElementById('carsGrid');
+            carsGrid.innerHTML = carItems.map(item => {
+                const owned = empire.cars.filter(i => i.name === item.name).length;
+                return `<div class="empire-item ${owned ? 'owned' : ''}">
+                    <div class="empire-icon">${item.icon}</div><h4>${item.name}</h4><p>💰 ${item.price} 🪙</p>
+                    <p class="income-badge">📈 +${item.income}/день</p><p>Владею: ${owned}</p>
+                    <button class="btn-small buy-empire" data-type="cars" data-item='${JSON.stringify(item)}'>Купить</button>
+                </div>`;
+            }).join('');
+            const businessGrid = document.getElementById('businessGrid');
+            businessGrid.innerHTML = businessItems.map(item => {
+                const owned = empire.businesses.filter(i => i.name === item.name).length;
+                return `<div class="empire-item ${owned ? 'owned' : ''}">
+                    <div class="empire-icon">${item.icon}</div><h4>${item.name}</h4><p>💰 ${item.price} 🪙</p>
+                    <p class="income-badge">📈 +${item.income}/день</p><p>Владею: ${owned}</p>
+                    <button class="btn-small buy-empire" data-type="businesses" data-item='${JSON.stringify(item)}'>Купить</button>
+                </div>`;
+            }).join('');
+            document.querySelectorAll('.buy-empire').forEach(b => b.addEventListener('click', () => {
+                const type = b.dataset.type;
+                const item = JSON.parse(b.dataset.item);
+                if (userBalance >= item.price) {
+                    userBalance -= item.price; empire[type].push(item);
+                    userCapital = userBalance + getPortfolioValue() + getEmpireValue();
+                    updateAllStats(); renderEmpire();
+                } else alert('Недостаточно монет!');
+            }));
+        }
+        document.getElementById('collectIncomeBtn').addEventListener('click', () => {
+            const now = Date.now();
+            if (now - lastCollectTime < COLLECT_COOLDOWN) { alert('Раз в 7 минут!'); return; }
+            const income = getPassiveIncome();
+            if (income === 0) { alert('Нет дохода!'); return; }
+            userBalance += income; userCapital += income; addXP(income);
+            lastCollectTime = now;
+            updateAllStats(); updateCollectButton();
+            alert(`+${income} 🪙 собрано!`);
+        });
+
+        // ==================== ЗАГРУЗКА ====================
+        if (localStorage.getItem('empire')) empire = JSON.parse(localStorage.getItem('empire'));
+        if (localStorage.getItem('balance')) userBalance = parseInt(localStorage.getItem('balance'));
+        if (localStorage.getItem('questionsToday')) questionsToday = parseInt(localStorage.getItem('questionsToday'));
+        setInterval(() => {
+            localStorage.setItem('empire', JSON.stringify(empire));
+            localStorage.setItem('balance', userBalance);
+            localStorage.setItem('questionsToday', questionsToday);
+        }, 1000);
+        
+        updateAllStats();
+        renderLearnSidebar();
+        setTimeout(updateCollectButton, 100);
+    </script>
+</body>
+</html>
